@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Dokter - Sistem Booking</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 45px 40px;
+            border-radius: 30px;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.25);
+            max-width: 550px;
+            width: 100%;
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+        
+        .header h1 {
+            color: #1f2937;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        .back-link {
+            color: #6b7280;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        .back-link:hover {
+            color: #667eea;
+        }
+        
+        .form-group {
+            margin-bottom: 28px;
+        }
+        
+        .form-group label {
+            display: block;
+            color: #374151;
+            margin-bottom: 10px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid #e5e7eb;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s;
+            background: #f9fafb;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+        
+        .btn {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 18px;
+            border: none;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        .btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 20px;
+            text-align: center;
+            display: none;
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .result.success {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            color: #065f46;
+        }
+        
+        .result.error {
+            background: linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%);
+            color: #991b1b;
+        }
+        
+        .result-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+        
+        .result-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        
+        .result-text {
+            font-size: 1.1rem;
+        }
+        
+        .queue-number {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin: 15px 0;
+        }
+        
+        @media (max-width: 640px) {
+            .container {
+                padding: 30px 25px;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="index.html" class="back-link">
+                <span>←</span>
+                <span>Kembali</span>
+            </a>
+        </div>
+        
+        <h1 style="margin-bottom: 30px; color: #1f2937; font-size: 1.8rem;">Book Dokter</h1>
+        
+        <form id="bookingForm">
+            <div class="form-group">
+                <label for="patient_name">Nama Pasien</label>
+                <input 
+                    type="text" 
+                    id="patient_name" 
+                    placeholder="Masukkan nama Anda"
+                    required
+                >
+            </div>
+            
+            <div class="form-group">
+                <label for="doctor_id">Pilih Dokter</label>
+                <select id="doctor_id" required>
+                    <option value="">Memuat dokter...</option>
+                </select>
+            </div>
+            
+            <button type="submit" class="btn" id="submitBtn">
+                <span id="btnText">Book Sekarang</span>
+            </button>
+        </form>
+        
+        <div id="result" class="result"></div>
+    </div>
+
+    <script>
+        async function loadDoctors() {
+            try {
+                const response = await fetch('http://127.0.0.1:5000/doctors');
+                const doctors = await response.json();
+                const select = document.getElementById('doctor_id');
+                select.innerHTML = '<option value="">Pilih dokter...</option>';
+                
+                doctors.forEach(doctor => {
+                    const option = document.createElement('option');
+                    option.value = doctor.id;
+                    option.textContent = `${doctor.name} - ${doctor.specialist}`;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading doctors:', error);
+                const select = document.getElementById('doctor_id');
+                select.innerHTML = '<option value="">Gagal memuat dokter</option>';
+            }
+        }
+
+        function showResult(success, message, queueNumber = null) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            resultDiv.className = `result ${success ? 'success' : 'error'}`;
+            
+            if (success) {
+                resultDiv.innerHTML = `
+                    <div class="result-icon">✅</div>
+                    <div class="result-title">Booking Berhasil!</div>
+                    <div class="queue-number">${queueNumber}</div>
+                    <div class="result-text">${message}</div>
+                `;
+            } else {
+                resultDiv.innerHTML = `
+                    <div class="result-icon">❌</div>
+                    <div class="result-title">Gagal Booking</div>
+                    <div class="result-text">${message}</div>
+                `;
+            }
+        }
+
+        async function handleBooking(e) {
+            e.preventDefault();
+            
+            const patientName = document.getElementById('patient_name').value;
+            const doctorId = parseInt(document.getElementById('doctor_id').value);
+            const submitBtn = document.getElementById('submitBtn');
+            const btnText = document.getElementById('btnText');
+            
+            if (!patientName || !doctorId) {
+                showResult(false, 'Harap isi semua kolom!');
+                return;
+            }
+            
+            submitBtn.disabled = true;
+            btnText.textContent = 'Memproses...';
+            document.getElementById('result').style.display = 'none';
+            
+            try {
+                const response = await fetch('http://127.0.0.1:5000/booking', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        patient_name: patientName,
+                        doctor_id: doctorId
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showResult(
+                        true, 
+                        'Nomor antrian Anda', 
+                        data.queue_number
+                    );
+                    document.getElementById('bookingForm').reset();
+                } else {
+                    showResult(false, data.message || 'Terjadi kesalahan');
+                }
+            } catch (error) {
+                showResult(false, 'Terjadi kesalahan, silakan coba lagi!');
+            } finally {
+                submitBtn.disabled = false;
+                btnText.textContent = 'Book Sekarang';
+            }
+        }
+
+        document.getElementById('bookingForm').addEventListener('submit', handleBooking);
+        loadDoctors();
+    </script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+flask>=2.0
+grpcio>=1.48
+grpcio-tools>=1.48
+requests>=2.28
